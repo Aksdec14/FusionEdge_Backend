@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { clerk } from "@/lib/clerk";
+import { verifyToken } from "@clerk/backend";
 import { preflight, json } from "@/lib/cors";
 
 export function OPTIONS() { return preflight(); }
@@ -21,7 +21,10 @@ export async function POST(req: NextRequest) {
       return json({ valid: false, error: "token is required" }, 400);
     }
 
-    const payload = await clerk.verifyToken(token);
+    // verifyToken is a standalone function in @clerk/backend v1+
+    const payload = await verifyToken(token, {
+      secretKey: process.env.CLERK_SECRET_KEY!,
+    });
 
     return json({ valid: true, userId: payload.sub, sessionId: payload.sid });
   } catch {
